@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SaigonBite - Demo UC4: Theo dõi đơn hàng & Quy tắc Hủy đơn</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: #f1f5f9;
+      color: #1e293b;
+      padding: 24px 16px;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .header {
+      background: #ffffff;
+      padding: 20px 24px;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+      margin-bottom: 20px;
+      border-left: 6px solid #2563eb;
+    }
+
+    .header h1 {
+      font-size: 22px;
+      color: #0f172a;
+      margin-bottom: 6px;
+    }
+
+    .header p {
+      font-size: 14px;
+      color: #64748b;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: bold;
+    }
+
+    .badge-blue {
+      background: #dbeafe;
+      color: #1e40af;
+    }
+
+    .badge-amber {
+      background: #fef3c7;
+      color: #b45309;
+    }
+
+    .badge-green {
+      background: #dcfce7;
+      color: #15803d;
+    }
+
+    .badge-red {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 650px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: #ffffff;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+      margin-bottom: 20px;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .stat-number {
+      font-size: 26px;
+      font-weight: 800;
+      margin: 8px 0;
+    }
+
+    /* STEPPER */
+    .stepper {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin: 16px 0;
+    }
+
+    .step-item {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      padding: 12px 8px;
+      border-radius: 8px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 600;
+      color: #64748b;
+      transition: all 0.3s;
+    }
+
+    .step-active {
+      background: #eff6ff;
+      border: 2px solid #2563eb;
+      color: #1e40af;
+    }
+
+    /* MAP SIMULATION */
+    .map-box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      height: 160px;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 30px;
+      margin: 16px 0;
+    }
+
+    .map-line {
+      position: absolute;
+      left: 70px;
+      right: 70px;
+      top: 50%;
+      height: 2px;
+      border-top: 2px dashed #94a3b8;
+      z-index: 1;
+    }
+
+    .pin {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      min-width: 100px;
+    }
+
+    .pin-label {
+      font-size: 11px;
+      font-weight: bold;
+      background: #ffffff;
+      padding: 3px 8px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      margin-top: 4px;
+      display: inline-block;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+
+    #shipperPin {
+      position: absolute;
+      top: 28px;
+      z-index: 4;
+      text-align: center;
+      transition: all 0.9s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    /* BUTTONS 2x2 GRID */
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    @media (max-width: 650px) {
+      .btn-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .btn {
+      padding: 12px 16px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+      background: #ffffff;
+      color: #1e293b;
+      transition: all 0.2s;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+      text-align: center;
+    }
+
+    .btn:hover {
+      background: #f1f5f9;
+      border-color: #94a3b8;
+    }
+
+    .btn-active {
+      background: #eff6ff !important;
+      border-color: #2563eb !important;
+      color: #1e40af !important;
+    }
+
+    .btn-danger {
+      background: #ef4444 !important;
+      color: #ffffff !important;
+      border: 1px solid #dc2626 !important;
+    }
+
+    .btn-danger:hover {
+      background: #dc2626 !important;
+    }
+
+    .btn-reset {
+      background: #64748b;
+      color: #ffffff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .btn-reset:hover {
+      background: #475569;
+    }
+
+    /* ALERT BOX */
+
+    .alert-box {
+      border-radius: 8px;
+      padding: 12px 16px;
+      font-size: 13.5px;
+      line-height: 1.5;
+      margin-top: 16px;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+      animation: fadeIn 0.3s ease-in-out;
+    }
+
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(-4px);
+      }
+
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="container">
+
+    <!-- HEADER -->
+    <div class="header">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <div>
+          <h1>SaigonBite — Demo UC4: Theo dõi đơn hàng & Quy tắc Hủy đơn</h1>
+          <p>Tác giả: <strong>Phạm Minh Trung (524H0133)</strong> • Team F11 • Môn RAD</p>
+        </div>
+        <button onclick="resetOrder()" class="btn-reset">🔄 Reset lại ban đầu</button>
+      </div>
+    </div>
+
+    <!-- STATUS SUMMARY -->
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">
+          <span>Đơn hàng theo dõi: #ORD-1001</span>
+          <span class="badge badge-blue" id="orderStatusBadge">Submitted</span>
+        </div>
+        <div class="stat-number" id="txtOrderStatus" style="color: #2563eb;">Submitted</div>
+        <p style="font-size: 12px; color: #64748b;">Khách: Nguyễn Văn An (120 Lê Lợi, Q1) • Tiền: 105.000 đ</p>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Công suất Hub 1 (Bến Thành)</span>
+          <span class="badge badge-amber" id="hubTicketBadge">28 / 30 vé</span>
+        </div>
+        <div class="stat-number" id="txtHubTickets" style="color: #d97706;">28 / 30 vé</div>
+        <p style="font-size: 12px; color: #64748b;">Ràng buộc: Tối đa 30 vé đồng thời (SLA 35 phút)</p>
+      </div>
+    </div>
+
+    <!-- STEPPER & GPS MAP -->
+    <div class="card">
+      <div class="card-title">
+        <span>1. Tiến trình vòng đời (Finite State Machine) & Định vị Shipper</span>
+        <span style="font-size: 12px; color: #16a34a; font-weight: bold;">ETA: <span id="txtEta">25</span> phút</span>
+      </div>
+
+      <!-- 4 STEPS -->
+      <div class="stepper">
+        <div class="step-item step-active" id="st1">1. Submitted<br><small>(Đã tiếp nhận)</small></div>
+        <div class="step-item" id="st2">2. Cooking<br><small>(Bếp đang nấu)</small></div>
+        <div class="step-item" id="st3">3. In_Transit<br><small>(Đang giao)</small></div>
+        <div class="step-item" id="st4">4. Delivered<br><small>(Hoàn tất)</small></div>
+      </div>
+
+      <!-- MAP VIEW -->
+      <div class="map-box" id="mapBox">
+        <div class="map-line"></div>
+
+        <!-- CANCELLED BADGE OVERLAY -->
+        <div id="cancelledBadge"
+          style="display: none; position: absolute; top: 12px; left: 50%; transform: translateX(-50%); z-index: 5; background: #fee2e2; color: #dc2626; border: 1px solid #fca5a5; padding: 4px 14px; border-radius: 20px; font-weight: bold; font-size: 12px; box-shadow: 0 2px 6px rgba(220,38,38,0.15);">
+          ❌ ĐƠN HÀNG ĐÃ ĐƯỢC HỦY THÀNH CÔNG (HTTP 200)
+        </div>
+
+        <!-- HUB 1 PIN -->
+        <div class="pin" id="hubPin">
+          <div id="hubEmote" style="font-size: 32px; transition: transform 0.3s;">🏢</div>
+          <span class="pin-label">Hub 1: Bến Thành</span>
+          <div id="cookingBadge"
+            style="display: none; font-size: 11px; background: #fef3c7; color: #b45309; border: 1px solid #fde68a; border-radius: 4px; padding: 2px 6px; font-weight: bold; margin-top: 4px;">
+            🍳 Bếp đang nấu...
+          </div>
+        </div>
+
+        <!-- SHIPPER PIN (DYNAMIC POSITION) -->
+        <div id="shipperPin" style="left: 42%;">
+          <div id="shipperEmote" style="font-size: 32px;">🛵</div>
+          <span class="pin-label" id="shipperLabel"
+            style="color: #2563eb; font-weight: bold; white-space: nowrap;">Shipper Chiến (Chờ nhận đơn)</span>
+        </div>
+
+        <!-- CUSTOMER PIN -->
+        <div class="pin" id="customerPin">
+          <div id="customerEmote" style="font-size: 32px;">🏠</div>
+          <span class="pin-label">Khách: 120 Lê Lợi</span>
+          <div id="deliveredBadge"
+            style="display: none; font-size: 11px; background: #dcfce7; color: #15803d; border: 1px solid #86efac; border-radius: 4px; padding: 2px 6px; font-weight: bold; margin-top: 4px;">
+            🎉 Đã nhận hàng
+          </div>
+        </div>
+      </div>
+
+      <div style="font-size: 12px; color: #64748b; text-align: center;">
+        Tọa độ GPS live: <strong>10.7725° N, 106.6980° E</strong> • Vận tốc: <strong>24 km/h</strong>
+      </div>
+
+      <!-- CONTROLS: 2x2 BUTTONS -->
+      <div style="margin-top: 20px; font-weight: bold; font-size: 14px; color: #334155;">
+        Bấm nút để mô phỏng chuyển trạng thái hoặc Hủy đơn:
+      </div>
+
+      <div class="btn-row">
+        <button class="btn" id="btn1" onclick="changeStatus('Cooking')">
+          🍳 1. Bếp nhận nấu (Cooking)
+        </button>
+        <button class="btn" id="btn2" onclick="changeStatus('In_Transit')">
+          🛵 2. Shipper nhận đơn (In_Transit)
+        </button>
+        <button class="btn" id="btn3" onclick="changeStatus('Delivered')">
+          ✅ 3. Giao hoàn tất (Delivered)
+        </button>
+        <button class="btn btn-danger" id="btn4" onclick="cancelOrder()">
+          ❌ 4. Yêu cầu HỦY ĐƠN HÀNG
+        </button>
+      </div>
+
+      <!-- ALERT NOTIFICATION BOX -->
+      <div id="alertBox" style="display: none;"></div>
+    </div>
+
+  </div>
+
+  <script>
+    let currentStatus = "Submitted";
+    let hub1Tickets = 28;
+    const hub1Max = 30;
+    let eta = 25;
+
+    function updateUI() {
+      document.getElementById('txtOrderStatus').textContent = currentStatus;
+      document.getElementById('orderStatusBadge').textContent = currentStatus;
+      document.getElementById('txtHubTickets').textContent = `${hub1Tickets} / ${hub1Max} vé`;
+      document.getElementById('hubTicketBadge').textContent = `${hub1Tickets} / ${hub1Max} vé`;
+      document.getElementById('txtEta').textContent = eta;
+
+      // Reset all steps & buttons
+      for (let i = 1; i <= 4; i++) {
+        document.getElementById('st' + i).className = "step-item";
+      }
+      for (let i = 1; i <= 3; i++) {
+        document.getElementById('btn' + i).classList.remove('btn-active');
+      }
+
+      const shipper = document.getElementById('shipperPin');
+      const shipperEmote = document.getElementById('shipperEmote');
+      const shipperLabel = document.getElementById('shipperLabel');
+      const hubEmote = document.getElementById('hubEmote');
+      const cookingBadge = document.getElementById('cookingBadge');
+      const customerEmote = document.getElementById('customerEmote');
+      const deliveredBadge = document.getElementById('deliveredBadge');
+      const cancelledBadge = document.getElementById('cancelledBadge');
+
+      if (currentStatus === "Submitted") {
+        document.getElementById('st1').className = "step-item step-active";
+        document.getElementById('st1').innerHTML = "1. Submitted<br><small>(Đã tiếp nhận)</small>";
+        document.getElementById('orderStatusBadge').className = "badge badge-blue";
+        document.getElementById('txtOrderStatus').style.color = "#2563eb";
+
+        // Hub & Customer reset
+        hubEmote.textContent = "🏢";
+        cookingBadge.style.display = "none";
+        customerEmote.textContent = "🏠";
+        deliveredBadge.style.display = "none";
+        cancelledBadge.style.display = "none";
+
+        // Shipper position
+        shipper.style.left = "42%";
+        shipperEmote.textContent = "🛵";
+        shipperLabel.textContent = "Shipper Chiến (Chờ nhận đơn)";
+        shipperLabel.style.color = "#2563eb";
+        eta = 25;
+      } else if (currentStatus === "Cooking") {
+        document.getElementById('st2').className = "step-item step-active";
+        document.getElementById('orderStatusBadge').className = "badge badge-amber";
+        document.getElementById('txtOrderStatus').style.color = "#d97706";
+        document.getElementById('btn1').classList.add('btn-active');
+
+        // 1. KHI NHAN 1: Bếp hiện emote đang nấu 🍳🔥
+        hubEmote.textContent = "👨‍🍳🍳🔥";
+        cookingBadge.style.display = "block";
+        customerEmote.textContent = "🏠";
+        deliveredBadge.style.display = "none";
+        cancelledBadge.style.display = "none";
+
+        // Shipper position
+        shipper.style.left = "35%";
+        shipperEmote.textContent = "🛵";
+        shipperLabel.textContent = "Shipper Chiến (Chờ bếp nấu xong)";
+        shipperLabel.style.color = "#b45309";
+        eta = 20;
+      } else if (currentStatus === "In_Transit") {
+        document.getElementById('st3').className = "step-item step-active";
+        document.getElementById('orderStatusBadge').className = "badge badge-amber";
+        document.getElementById('txtOrderStatus').style.color = "#d97706";
+        document.getElementById('btn2').classList.add('btn-active');
+
+        // Hub & Customer
+        hubEmote.textContent = "🏢";
+        cookingBadge.style.display = "none";
+        customerEmote.textContent = "🏠";
+        deliveredBadge.style.display = "none";
+        cancelledBadge.style.display = "none";
+
+        // 2. KHI NHAN 2: Shipper ở SÁT HUB 1 để là đã nhận đơn
+        shipper.style.left = "135px";
+        shipperEmote.textContent = "🛵";
+        shipperLabel.textContent = "🛵 Shipper đã nhận đơn (Sát Hub 1)";
+        shipperLabel.style.color = "#ea580c";
+        eta = 12;
+      } else if (currentStatus === "Delivered") {
+        document.getElementById('st4').className = "step-item step-active";
+        document.getElementById('orderStatusBadge').className = "badge badge-green";
+        document.getElementById('txtOrderStatus').style.color = "#16a34a";
+        document.getElementById('btn3').classList.add('btn-active');
+
+        // Hub & Customer
+        hubEmote.textContent = "🏢";
+        cookingBadge.style.display = "none";
+        customerEmote.textContent = "😋🏠";
+        deliveredBadge.style.display = "block";
+        cancelledBadge.style.display = "none";
+
+        // 3. KHI NHAN 3: Shipper ở SÁT KHÁCH
+        shipper.style.left = "calc(100% - 210px)";
+        shipperEmote.textContent = "🛵";
+        shipperLabel.textContent = "🛵 Đã giao tới khách ✅";
+        shipperLabel.style.color = "#15803d";
+        eta = 0;
+      } else if (currentStatus === "Cancelled") {
+        document.getElementById('orderStatusBadge').className = "badge badge-red";
+        document.getElementById('txtOrderStatus').textContent = "Cancelled (Đã hủy)";
+        document.getElementById('txtOrderStatus').style.color = "#dc2626";
+
+        document.getElementById('st1').className = "step-item";
+        document.getElementById('st1').innerHTML = "1. Submitted<br><small style='color: #dc2626; font-weight: bold;'>❌ ĐÃ HỦY ĐƠN</small>";
+
+        // Emote & Badge hủy
+        hubEmote.textContent = "🏢";
+        cookingBadge.style.display = "none";
+        customerEmote.textContent = "🏠";
+        deliveredBadge.style.display = "none";
+        cancelledBadge.style.display = "block";
+
+        // SHIPPER Ở CHÍNH GIỮA ĐƯỜNG ĐI CỦA HUB ĐẾN KHÁCH:
+        shipper.style.left = "48%";
+        shipperEmote.textContent = "🛑🛵❌";
+        shipperLabel.textContent = "Shipper dừng giữa đường (Đã hủy đơn ❌)";
+        shipperLabel.style.color = "#dc2626";
+        eta = 0;
+      }
+
+      document.getElementById('txtEta').textContent = eta;
+    }
+
+    function changeStatus(newStatus) {
+      if (currentStatus === "Cancelled") {
+        showAlert(
+          `<strong>⚠️ ĐƠN HÀNG ĐÃ BỊ HỦY!</strong><br>` +
+          `Không thể chuyển trạng thái vì đơn đã hủy thành công. Bấm <strong>[🔄 Reset lại ban đầu]</strong> để thử nghiệm lại từ đầu.`,
+          '#fffbeb', '#fde68a', '#92400e'
+        );
+        return;
+      }
+      currentStatus = newStatus;
+      document.getElementById('alertBox').style.display = 'none';
+      updateUI();
+    }
+
+    function cancelOrder() {
+      if (currentStatus === "Submitted") {
+        // HỦY HỢP LỆ KHI ĐANG Ở SUBMITTED
+        currentStatus = "Cancelled";
+        hub1Tickets = 27; // Giải phóng nguyên tử 1 vé công suất (28 -> 27)
+        eta = 0;
+        updateUI();
+        showAlert(
+          `<strong>✅ [HTTP 200 OK] HỦY ĐƠN HÀNG THÀNH CÔNG!</strong><br>` +
+          `• Đơn <strong>#ORD-1001</strong> đang ở trạng thái <strong>Submitted</strong> (Chưa nấu) ➔ Được phép hủy hợp lệ.<br>` +
+          `• <strong>Giải phóng nguyên tử:</strong> Đã hoàn trả 1 vé công suất cho Hub 1 (Công suất giảm còn <strong>27 / 30 vé</strong>).<br>` +
+          `• <strong>Shipper dừng giữa đường:</strong> Shipper nhận lệnh hủy đơn khi đang di chuyển và dừng ngay giữa cung đường Hub - Khách.`,
+          '#f0fdf4', '#86efac', '#15803d'
+        );
+      } else if (currentStatus === "Cancelled") {
+        showAlert(
+          `<strong>⚠️ ĐƠN HÀNG ĐÃ Ở TRẠNG THÁI HỦY!</strong><br>` +
+          `Đơn #ORD-1001 đã được hủy trước đó. Bấm <strong>[🔄 Reset lại ban đầu]</strong> nếu muốn bắt đầu lại kịch bản.`,
+          '#fffbeb', '#fde68a', '#92400e'
+        );
+      } else {
+        // CHẶN HỦY ĐƠN KHI ĐÃ SANG COOKING, IN_TRANSIT HOẶC DELIVERED
+        showAlert(
+          `<strong>❌ [HTTP 400 BAD REQUEST] KHÔNG THỂ HỦY ĐƠN HÀNG!</strong><br>` +
+          `• Đơn <strong>#ORD-1001</strong> hiện đã chuyển sang trạng thái <strong>${currentStatus}</strong> (Bếp đang nấu / Đang giao).<br>` +
+          `• <strong>Ràng buộc nghiệp vụ (Business Rule BR-04):</strong> Hệ thống lập tức khóa chức năng hủy để chống lãng phí nguyên vật liệu và thực phẩm của bếp!<br>` +
+          `• Công suất Hub 1 được bảo lưu nguyên vẹn: <strong>${hub1Tickets} / 30 vé</strong>.`,
+          '#fef2f2', '#fca5a5', '#b91c1c'
+        );
+      }
+    }
+
+    function showAlert(htmlContent, bg, border, textColor) {
+      const box = document.getElementById('alertBox');
+      box.style.display = 'block';
+      box.className = 'alert-box';
+      box.style.background = bg;
+      box.style.border = `1px solid ${border}`;
+      box.style.borderLeft = `5px solid ${textColor}`;
+      box.style.color = textColor;
+      box.innerHTML = htmlContent;
+    }
+
+    function resetOrder() {
+      currentStatus = "Submitted";
+      hub1Tickets = 28;
+      eta = 25;
+      document.getElementById('alertBox').style.display = 'none';
+      updateUI();
+    }
+
+    updateUI();
+  </script>
+
+</body>
+
+</html>
